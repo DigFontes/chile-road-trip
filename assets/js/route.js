@@ -56,6 +56,18 @@ function schematic(){
  const airportPins=aps.map(a=>{const [x,y]=xy(a.key),w=a.outsideRoute?124:50;return '<a href="'+url(a.key)+'" target="_blank" rel="noopener"><title>'+a.name+' ('+a.code+')</title><rect x="'+(x-w/2)+'" y="'+(y-10)+'" width="'+w+'" height="20" rx="5" fill="'+(a.local?'#475569':'#2659a6')+'" stroke="white" stroke-width="1.5"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="white">✈ '+a.code+(a.outsideRoute?' · Punta Arenas':'')+'</text></a>'}).join('');
  el.innerHTML='<svg viewBox="0 0 600 600" style="width:100%;height:100%" aria-label="Esquema geográfico sem mapa base"><rect width="600" height="600" fill="#e9f1ed"/>'+routes+pins+airportPins+'</svg>';
 }
-const status=document.getElementById('mapstatus');function fallback(){if(map){map.remove();map=null;}status.textContent='Mapa base indisponível ou modo local. Exibindo esquema geográfico aproximado, sem rodovias. Os links do Google Maps continuam disponíveis.';schematic();}
-document.getElementById('share').onclick=async()=>{if(location.protocol==='file:'){alert('Publique no GitHub Pages antes de compartilhar o link.');return;}try{if(navigator.share){await navigator.share({title:document.title,url:location.href});}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);alert('Link copiado!');}else{prompt('Copie o link:',location.href);}}catch(e){if(e.name!=='AbortError')prompt('Copie o link:',location.href);}};
-render();if(window.L && location.protocol!=='file:'){map=L.map('map',{scrollWheelZoom:true});let errors=0;const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});base.on('tileerror',()=>{if(map && ++errors>=6)fallback();});base.addTo(map);layer=L.layerGroup().addTo(map);status.textContent='Mapa online OpenStreetMap. Se indisponível, será exibido um esquema geográfico.';draw();}else{fallback();}
+const status=document.getElementById('mapstatus');let mapLoadingTimer=null;
+function setMapLoading(pending){clearTimeout(mapLoadingTimer);mapLoadingTimer=null;document.getElementById('mapLoading').hidden=!pending;document.getElementById('map').setAttribute?.('aria-busy',String(pending));if(pending)mapLoadingTimer=setTimeout(()=>{if(map)fallback()},18000);}
+function fallback(){setMapLoading(false);if(map){const oldMap=map;map=null;oldMap.remove();}status.textContent='Mapa base indisponível ou modo local. Exibindo esquema geográfico aproximado, sem rodovias. Os links do Google Maps continuam disponíveis.';schematic();}
+document.getElementById('share').onclick=async()=>{const button=document.getElementById('share');if(button.disabled)return;if(location.protocol==='file:'){alert('Publique no GitHub Pages antes de compartilhar o link.');return;}button.disabled=true;button.setAttribute?.('data-loading','true');button.textContent='Compartilhando…';try{if(navigator.share){await navigator.share({title:document.title,url:location.href});}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);alert('Link copiado!');}else{prompt('Copie o link:',location.href);}}catch(e){if(e.name!=='AbortError')prompt('Copie o link:',location.href);}finally{button.disabled=false;button.setAttribute?.('data-loading','false');button.textContent='Compartilhar'}};
+render();
+if(window.L && location.protocol!=='file:'){
+ try{
+  map=L.map('map',{scrollWheelZoom:true});let errors=0;setMapLoading(true);
+  const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  base.on('loading',()=>{if(map){errors=0;setMapLoading(true)}});
+  base.on('load',()=>{if(map){setMapLoading(false);status.textContent=errors?'Mapa carregado com falhas em algumas áreas. Os links do Google Maps continuam disponíveis.':'Mapa online OpenStreetMap. Se indisponível, será exibido um esquema geográfico.'}});
+  base.on('tileerror',()=>{if(map&&++errors>=6)fallback()});
+  status.textContent='Carregando mapa OpenStreetMap…';base.addTo(map);layer=L.layerGroup().addTo(map);draw();
+ }catch(e){fallback()}
+}else{fallback();}

@@ -16,12 +16,13 @@ function renderGuide(){
    const key=g[0],name=p[key][0],photo=photoFor(key),e=escapeAttr;
    const img=photo?'<img src="'+e(photo.src)+'" alt="'+e(name)+'" data-photo="'+e(key)+'" loading="'+(i<4?'eager':'lazy')+'" decoding="async">':'';
    const credit=photo?'<p class="credit"><a href="'+e(photo.source)+'" target="_blank" rel="noopener">Foto: '+e(photo.author)+'</a> · <a href="'+e(photo.licenseUrl)+'" target="_blank" rel="noopener">'+e(photo.license)+'</a></p>':'';
-   return '<article class="attraction"><div class="photo"><span>'+e(name)+'</span>'+img+'</div><div class="body"><span class="pill">'+e(g[1])+' · '+e(g[2])+'</span><h3>'+e(name)+'</h3><p>'+e(g[4])+'</p><p class="winter"><b>No inverno:</b> '+e(g[5])+'</p><a href="'+e(url(key))+'" target="_blank" rel="noopener">Localização no Maps ↗</a>'+credit+'</div></article>';
+   return '<article class="attraction"><div class="photo'+(photo?' is-loading':'')+'"'+(photo?' aria-busy="true"':'')+'><span>'+e(name)+'</span>'+(photo?'<div class="photo-loading" aria-hidden="true"><i class="loading-spinner"></i>Carregando foto…</div>':'')+img+'</div><div class="body"><span class="pill">'+e(g[1])+' · '+e(g[2])+'</span><h3>'+e(name)+'</h3><p>'+e(g[4])+'</p><p class="winter"><b>No inverno:</b> '+e(g[5])+'</p><a href="'+e(url(key))+'" target="_blank" rel="noopener">Localização no Maps ↗</a>'+credit+'</div></article>';
  }).join(''):'<p>Nenhum destino encontrado.</p>';
  // The image starts visible; loading="lazy" is ineffective on display:none elements.
  root.querySelectorAll?.('[data-photo]')?.forEach(el=>{
-   const fallback=()=>{el.hidden=true;const span=el.parentElement?.querySelector('span');if(span)span.textContent=el.alt+' · Foto indisponível';};
-   el.addEventListener('error',fallback,{once:true});if(el.complete&&!el.naturalWidth)fallback();
+   const frame=el.parentElement;
+   const finish=(ok)=>{frame?.classList.remove('is-loading');frame?.setAttribute('aria-busy','false');if(!ok){el.hidden=true;const span=frame?.querySelector('span');if(span)span.textContent=el.alt+' · Foto indisponível';}};
+   el.addEventListener('load',()=>finish(true),{once:true});el.addEventListener('error',()=>finish(false),{once:true});if(el.complete)finish(!!el.naturalWidth);
  });
 }
 document.getElementById('searchPlace').addEventListener('input',renderGuide);renderGuide();

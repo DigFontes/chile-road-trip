@@ -135,3 +135,29 @@ footer{margin-top:auto}
 .airport-code{font-weight:800;white-space:nowrap;color:#2659a6}.dark .airport-code{color:#a4c7ff}.airport-list button:hover .airport-code{color:inherit}
 .airport-panel p{margin:8px 0 0}
 @media(max-width:720px){.airport-list{grid-template-columns:repeat(2,minmax(0,1fr))}.airport-panel{padding:12px}.airport-toggle{padding:4px 0}}
+
+/* Unified loading feedback. No fake progress or page-wide blocking overlay. */
+.loading-spinner{display:inline-block;flex:0 0 auto;width:19px;height:19px;border:2.5px solid currentColor;border-right-color:transparent;border-bottom-color:transparent;border-radius:50%;animation:chile-spin .8s linear infinite}
+@keyframes chile-spin{to{transform:rotate(360deg)}}
+.loading-toast[hidden],.map-loading[hidden],.hero-photo-loading[hidden]{display:none!important}
+.loading-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1500;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 28px);padding:14px 18px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 36px #082e2b40;font-size:14px;font-weight:650;pointer-events:none}
+.loading-toast .loading-spinner{color:var(--green);width:22px;height:22px}
+button[data-loading="true"]{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button[data-loading="true"]::before{content:"";display:inline-block;width:14px;height:14px;flex:0 0 auto;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:chile-spin .8s linear infinite}
+.trip-skeleton{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.skeleton-card{padding:17px;border:1px solid var(--line);border-radius:14px;background:var(--paper);display:grid;gap:14px}
+.skeleton-wide{grid-column:1/-1;min-height:180px}
+.skeleton-line{height:15px;border-radius:6px;background:var(--line);animation:chile-pulse 1.2s ease-in-out infinite alternate}
+.skeleton-line.short{width:58%;height:11px}
+.skeleton-wide .skeleton-line:nth-child(2n){width:74%}
+@keyframes chile-pulse{from{opacity:.55}to{opacity:1}}
+#tripContent[aria-busy="true"]{cursor:progress}
+.map-frame{position:relative}
+.map-loading{position:absolute;z-index:900;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:10px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px #082e2b30;white-space:nowrap;font-weight:650;font-size:13px;pointer-events:none}
+.map-loading .loading-spinner{color:#2659a6;width:17px;height:17px}
+.photo-loading{display:none;position:absolute;inset:0;z-index:1;align-items:center;justify-content:center;gap:8px;background:linear-gradient(120deg,#1d5952,#478479,#1d5952);background-size:200% 100%;animation:chile-photo 1.6s linear infinite;color:#fff;font-size:12px;pointer-events:none}
+.photo.is-loading .photo-loading{display:flex}
+@keyframes chile-photo{to{background-position:200% 0}}
+.hero-photo-loading{position:absolute;bottom:16px;right:18px;display:flex;align-items:center;gap:7px;border-radius:9px;background:#082e2bb0;color:white;padding:7px 10px;font-size:11px}
+.hero-photo-loading .loading-spinner{width:13px;height:13px;border-width:2px}
+@media(prefers-reduced-motion:reduce){.loading-spinner,button[data-loading="true"]::before,.skeleton-line,.photo-loading{animation:none}}

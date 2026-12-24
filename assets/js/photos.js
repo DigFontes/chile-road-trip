@@ -164,7 +164,8 @@ const photoManifest=Object.freeze({
 function photoFor(key){return photoManifest[key]||null}
 function fillPhoto(el,key,credit){
  const photo=photoFor(key==='Puerto Varas'?'varas':key);if(!el||!photo)return;
- el.onload=()=>{if(credit){credit.href=photo.source;credit.textContent='Foto: '+photo.author+' · '+photo.license;credit.hidden=false}};
- el.onerror=()=>{el.hidden=true;if(credit)credit.hidden=true};
+ const loader=document.getElementById('heroPhotoLoading');if(loader)loader.hidden=false;
+ el.onload=()=>{if(loader)loader.hidden=true;if(credit){credit.href=photo.source;credit.textContent='Foto: '+photo.author+' · '+photo.license;credit.hidden=false}};
+ el.onerror=()=>{if(loader)loader.hidden=true;el.hidden=true;if(credit)credit.hidden=true};
  el.hidden=false;el.src=photo.src;
 }

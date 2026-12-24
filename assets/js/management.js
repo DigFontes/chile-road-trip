@@ -2,10 +2,33 @@
 const API='https://script.google.com/macros/s/AKfycbwsK-Co_VxdRlAETynx3HFPcgMUSeCfif8mBT3EZEwU5DQadlaNf_YpoxXkG0NqP_0naA/exec';
 const tabs=['Painel','Gastos','Outros gastos','Roteiro','Hospedagens','Transportes','Destinos','Checklist','Configurações'];
 const $=id=>document.getElementById(id);
-let password='',active='Painel',generation=0,busy=false;
+let password='',active='Painel',generation=0,busy=false,loginPending=false,loadingToken=0;
 const status=message=>{$('tripStatus').textContent=message};
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el}
-async function call(action,params={},secret=password){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,password:secret,...params}),credentials:'omit',cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);const out=await res.json();if(out.status!=='success')throw Error(out.message||'Operação recusada');return out.data;}finally{clearTimeout(timeout)}}
+
+function beginLoading(label){
+ const token=++loadingToken;
+ $('tripLoadingText').textContent=label||'Aguarde um momento…';
+ $('tripLoading').hidden=false;
+ $('tripContent').setAttribute('aria-busy','true');
+ $('tripContent').inert=true;
+ return token;
+}
+function endLoading(token){
+ if(token!==loadingToken)return;
+ $('tripLoading').hidden=true;
+ $('tripContent').setAttribute('aria-busy','false');
+ $('tripContent').inert=false;
+}
+function resetLoading(){endLoading(++loadingToken)}
+function buttonPending(button,pending,label){if(!button)return;button.setAttribute('data-loading',String(pending));button.textContent=label;}
+function loadingSkeleton(){
+ const skeleton=node('div',undefined,'trip-skeleton');skeleton.setAttribute('aria-hidden','true');
+ for(let i=0;i<4;i++){const block=node('div',undefined,'skeleton-card');block.append(node('div',undefined,'skeleton-line short'),node('div',undefined,'skeleton-line'));skeleton.append(block)}
+ const block=node('div',undefined,'skeleton-card skeleton-wide');for(let i=0;i<4;i++)block.append(node('div',undefined,'skeleton-line'));skeleton.append(block);return skeleton;
+}
+
+async function call(action,params={},secret=password){const token=beginLoading($('tripStatus').textContent);const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,password:secret,...params}),credentials:'omit',cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);const out=await res.json();if(out.status!=='success')throw Error(out.message||'Operação recusada');return out.data;}finally{clearTimeout(timeout);endLoading(token)}}
 function errorText(e){return e.name==='AbortError'?'Tempo limite excedido. Tente novamente.':e instanceof TypeError?'Não foi possível acessar a API. Confira a implantação e a conexão.':e.message}
 function buttons(){const el=$('tripTabs');el.replaceChildren();tabs.forEach(t=>{const b=node('button',t,t===active?'active':'');b.type='button';b.disabled=busy;b.setAttribute('aria-pressed',String(t===active));b.onclick=()=>load(t);el.append(b)});$('tripRefresh').disabled=busy}
 function table(rows,hasHeader=true){const wrap=node('div',undefined,'tablewrap'),table=node('table');wrap.append(table);const body=node('tbody');table.append(body);rows.forEach((row,i)=>{const tr=node('tr');row.forEach(value=>tr.append(node(i===0&&hasHeader?'th':'td',String(value??''))));body.append(tr)});return wrap}
@@ -74,10 +97,10 @@ async function openEditor(name,row,profile=null){
   async function submit(changes,deleted=false){
     if(busy||g!==generation)return;
     if(!changes.length){inlineError.textContent='Nenhuma alteração.';return}
-    busy=true;buttons();save.disabled=true;cancel.disabled=true;if(remove)remove.disabled=true;fields.forEach(({input})=>input.disabled=true);
+    busy=true;buttons();save.disabled=true;cancel.disabled=true;if(remove)remove.disabled=true;buttonPending(deleted?remove:save,true,deleted?'Excluindo…':'Salvando…');fields.forEach(({input})=>input.disabled=true);
     inlineError.textContent='';status(deleted?'Excluindo valores do lançamento…':'Salvando na planilha…');
     try{await call('writeEditor',{sheet:name,row:meta.row,changes});if(g!==generation)return;busy=false;await load(back,deleted?'Lançamento excluído. Fórmulas e estrutura mantidas.':'Alterações gravadas na planilha.');}
-    catch(err){if(g!==generation)return;busy=false;buttons();cancel.disabled=false;inlineError.textContent='Gravação não confirmada. Atualize a tela antes de tentar novamente.';status(errorText(err));}
+    catch(err){if(g!==generation)return;busy=false;buttons();cancel.disabled=false;buttonPending(save,false,'Salvar na planilha');if(remove)buttonPending(remove,false,'Excluir lançamento');inlineError.textContent='Gravação não confirmada. Atualize a tela antes de tentar novamente.';status(errorText(err));}
   }
   // Clear only the editable cells, with the original value of every field as a conflict guard.
   // The existing API locks the operation, validates the entire payload and never removes a row.
@@ -160,9 +183,16 @@ function dashboard(rows,content){
  const details=node('details');details.append(node('summary','Ver dados completos da planilha'));details.append(table(rows.filter(meaningful),false));content.append(details);
 }
 function render(name,rows){const content=$('tripContent');content.replaceChildren();if(name==='Painel'){dashboard(rows,content);return}
-if(name==='Checklist'){const items=rows.slice(1).map((r,i)=>({r,row:i+2})).filter(x=>String(x.r[0]||'').trim());const checked=v=>['TRUE','VERDADEIRO','SIM','1'].includes(String(v).toUpperCase());const count=items.filter(x=>checked(x.r[4])).length;content.append(node('strong',count+' de '+items.length+' itens concluídos'));const bar=node('div',undefined,'progressbar'),fill=node('div');fill.style.width=(items.length?count/items.length*100:0)+'%';bar.append(fill);content.append(bar);items.forEach(({r,row})=>{const label=node('label',undefined,'task'),cb=node('input');cb.type='checkbox';cb.checked=checked(r[4]);const detail=node('div');detail.append(node('strong',r[0]),node('p',[r[1],r[2]&&'Responsável: '+r[2],r[3]&&'Prazo: '+r[3]].filter(Boolean).join(' · '),'muted'));if(r[5])detail.append(node('p',r[5],'muted'));label.append(cb,detail);content.append(label);cb.onchange=async()=>{const expected=cb.checked,g=++generation;busy=true;buttons();content.querySelectorAll('input').forEach(i=>i.disabled=true);status('Salvando na planilha…');try{await call('updateChecklist',{row,item:r[0],done:expected});if(g!==generation)return;busy=false;await load('Checklist','Checklist atualizado na planilha.');}catch(e){if(g!==generation)return;cb.checked=!expected;busy=false;buttons();content.querySelectorAll('input').forEach(i=>i.disabled=false);status('Não foi possível confirmar a gravação: '+errorText(e)+' Atualize para conferir.')}}});return}
+if(name==='Checklist'){const items=rows.slice(1).map((r,i)=>({r,row:i+2})).filter(x=>String(x.r[0]||'').trim());const checked=v=>['TRUE','VERDADEIRO','SIM','1'].includes(String(v).toUpperCase());const count=items.filter(x=>checked(x.r[4])).length;content.append(node('strong',count+' de '+items.length+' itens concluídos'));const bar=node('div',undefined,'progressbar'),fill=node('div');fill.style.width=(items.length?count/items.length*100:0)+'%';bar.append(fill);content.append(bar);items.forEach(({r,row})=>{const label=node('label',undefined,'task'),cb=node('input');cb.type='checkbox';cb.checked=checked(r[4]);const detail=node('div');detail.append(node('strong',r[0]),node('p',[r[1],r[2]&&'Responsável: '+r[2],r[3]&&'Prazo: '+r[3]].filter(Boolean).join(' · '),'muted'));if(r[5])detail.append(node('p',r[5],'muted'));label.append(cb,detail);content.append(label);cb.onchange=async()=>{if(busy||!password){cb.checked=!cb.checked;return}const expected=cb.checked,g=++generation;busy=true;buttons();content.querySelectorAll('input').forEach(i=>i.disabled=true);status('Salvando na planilha…');try{await call('updateChecklist',{row,item:r[0],done:expected});if(g!==generation)return;busy=false;await load('Checklist','Checklist atualizado na planilha.');}catch(e){if(g!==generation)return;cb.checked=!expected;busy=false;buttons();content.querySelectorAll('input').forEach(i=>i.disabled=false);status('Não foi possível confirmar a gravação: '+errorText(e)+' Atualize para conferir.')}}});return}
 if(editableTabs.includes(name)){editableTable(name,rows);return}const filtered=rows.filter((r,i)=>i===0||meaningful(r));content.append(table(filtered,name!=='Configurações'));if(filtered.length<=1)content.append(node('p','Nenhum lançamento cadastrado.','muted'))}
-async function load(name,success){if(!password)return;const g=++generation;active=name;busy=true;buttons();$('tripHeading').textContent=name;$('tripContent').replaceChildren();status('Consultando Google Sheets…');try{const data=await call(name==='Painel'?'dashboard':'read',{sheet:name});if(g!==generation)return;if(!data||!Array.isArray(data.valores))throw Error('Resposta inesperada da API');render(name,data.valores);status(success||'Sincronizado às '+new Date().toLocaleTimeString('pt-BR'));}catch(e){if(g===generation)status(errorText(e));}finally{if(g===generation){busy=false;buttons()}}}
-$('tripLogin').addEventListener('submit',async e=>{e.preventDefault();const form=$('tripLogin'),input=$('tripPassword'),secret=input.value;form.querySelector('button').disabled=true;status('Validando acesso…');try{await call('login',{},secret);password=secret;input.value='';form.hidden=true;$('tripPrivate').hidden=false;await load('Painel');}catch(err){status(errorText(err));}finally{form.querySelector('button').disabled=false}});
-$('tripRefresh').onclick=()=>load(active);$('tripLogout').onclick=()=>{generation++;password='';busy=false;$('tripContent').replaceChildren();$('tripTabs').replaceChildren();$('tripPrivate').hidden=true;$('tripLogin').hidden=false;$('tripPassword').value='';status('Sessão encerrada.');};
+async function load(name,success){if(!password||busy)return;const g=++generation;active=name;busy=true;buttons();$('tripHeading').textContent=name;$('tripContent').replaceChildren(loadingSkeleton());buttonPending($('tripRefresh'),true,'Atualizando…');status('Consultando Google Sheets…');try{const data=await call(name==='Painel'?'dashboard':'read',{sheet:name});if(g!==generation)return;if(!data||!Array.isArray(data.valores))throw Error('Resposta inesperada da API');render(name,data.valores);status(success||'Sincronizado às '+new Date().toLocaleTimeString('pt-BR'));}catch(e){if(g===generation){$('tripContent').replaceChildren(node('p','Não foi possível carregar os dados. Clique em Atualizar para tentar novamente.','trip-empty'));status(errorText(e));}}finally{if(g===generation){busy=false;buttonPending($('tripRefresh'),false,'Atualizar');buttons()}}}
+$('tripLogin').addEventListener('submit',async e=>{
+ e.preventDefault();if(loginPending||password)return;loginPending=true;
+ const form=$('tripLogin'),input=$('tripPassword'),secret=input.value,button=form.querySelector('button');
+ button.disabled=true;input.disabled=true;form.setAttribute('aria-busy','true');buttonPending(button,true,'Entrando…');status('Validando acesso…');
+ try{await call('login',{},secret);password=secret;input.value='';form.hidden=true;$('tripPrivate').hidden=false;await load('Painel');}
+ catch(err){status(errorText(err));}
+ finally{loginPending=false;input.disabled=false;button.disabled=false;buttonPending(button,false,'Entrar');form.setAttribute('aria-busy','false');}
+});
+$('tripRefresh').onclick=()=>load(active);$('tripLogout').onclick=()=>{generation++;password='';busy=false;resetLoading();buttonPending($('tripRefresh'),false,'Atualizar');$('tripContent').replaceChildren();$('tripTabs').replaceChildren();$('tripPrivate').hidden=true;$('tripLogin').hidden=false;$('tripPassword').value='';status('Sessão encerrada.');};
 })();
