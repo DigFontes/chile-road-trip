@@ -3,7 +3,7 @@ function dayDrive(i){
  const legs=drivingLegs[i], total=driveTotal(legs);
  return '<div class="drive-breakdown"><h4>Deslocamentos do dia</h4><ol class="drive-legs">'+legs.map(l=>'<li><span>'+p[l.from][0]+' → '+p[l.to][0]+'</span><strong>'+driveLabel(l)+'</strong></li>').join('')+'</ol><div class="drive-total"><span>Total estimado (sem visitas)</span><strong>'+driveLabel(total)+'</strong></div>'+(ferryDay(i)?'<p class="muted">Inclui trecho de balsa no Canal de Chacao; fila, embarque e atrasos não estão previstos.</p>':'')+'</div>';
 }
-function render(){document.getElementById('filters').innerHTML=['Todos',...Object.keys(regions)].map(r=>`<button class="${filter===r?'active':''}" data-filter="${r}">${r}</button>`).join('');document.getElementById('days').innerHTML=days.map((d,i)=>filter!=='Todos'&&d[0]!==filter?'':`<article class="day ${selected===i?'selected':''}" data-day="${i}" tabindex="0" role="button" aria-expanded="${selected===i}"><div class="dayhead"><span class="num" style="background:${regions[d[0]]}">${String(i+1).padStart(2,'0')}</span><div><h3>${d[1]}</h3><div class="muted">${d[2]} · ${new Date(2027,6,15+i).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</div><div class="day-drive">🚙 ${driveLabel(driveTotal(drivingLegs[i]))}${ferryDay(i)?' · balsa':''}</div></div></div>${selected===i?`<div class="detail"><ul>${d[4].map(x=>`<li>${x}</li>`).join('')}</ul><a href="${directions(drivingStops(i))}" target="_blank" rel="noopener">Abrir trajeto no Google Maps ↗</a>${dayDrive(i)}<div>${[...new Set(drivingStops(i))].map(k=>`<a style="display:block;font-size:12px" href="${url(k)}" target="_blank" rel="noopener">${p[k][0]} ↗</a>`).join('')}</div><label class="check"><input type="checkbox" data-check="${i}" ${done[i]?'checked':''}> Dia concluído</label></div>`:''}</article>`).join('');document.getElementById('progress').textContent=Object.values(done).filter(Boolean).length+'/15';document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;selected=-1;airportOverview=false;render();draw()});document.querySelectorAll('[data-day]').forEach(b=>{const go=()=>{selected=Number(b.dataset.day);airportOverview=false;render();draw()};b.onclick=e=>{if(!e.target.closest('a,input,label'))go()};b.onkeydown=e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}}});document.querySelectorAll('[data-check]').forEach(b=>b.onchange=()=>{done[b.dataset.check]=b.checked;try{localStorage.setItem('chile-days',JSON.stringify(done))}catch(e){}document.getElementById('progress').textContent=Object.values(done).filter(Boolean).length+'/15'})}
+function render(){if(dayPicker)dayPicker.value=String(selected);document.getElementById('filters').innerHTML=['Todos',...Object.keys(regions)].map(r=>`<button class="${filter===r?'active':''}" data-filter="${r}">${r}</button>`).join('');document.getElementById('days').innerHTML=days.map((d,i)=>filter!=='Todos'&&d[0]!==filter?'':`<article class="day ${selected===i?'selected':''}" data-day="${i}" tabindex="0" role="button" aria-expanded="${selected===i}"><div class="dayhead"><span class="num" style="background:${regions[d[0]]}">${String(i+1).padStart(2,'0')}</span><div><h3>${d[1]}</h3><div class="muted">${d[2]} · ${new Date(2027,6,15+i).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</div><div class="day-drive">🚙 ${driveLabel(driveTotal(drivingLegs[i]))}${ferryDay(i)?' · balsa':''}</div></div></div>${selected===i?`<div class="detail"><a class="btn mobile-route-jump" href="#routeMap">Ver este dia no mapa ↑</a><ul>${d[4].map(x=>`<li>${x}</li>`).join('')}</ul><a href="${directions(drivingStops(i))}" target="_blank" rel="noopener">Abrir trajeto no Google Maps ↗</a>${dayDrive(i)}<div>${[...new Set(drivingStops(i))].map(k=>`<a style="display:block;font-size:12px" href="${url(k)}" target="_blank" rel="noopener">${p[k][0]} ↗</a>`).join('')}</div><label class="check"><input type="checkbox" data-check="${i}" ${done[i]?'checked':''}> Dia concluído</label></div>`:''}</article>`).join('');document.getElementById('progress').textContent=Object.values(done).filter(Boolean).length+'/15';document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;selected=-1;airportOverview=false;render();draw()});document.querySelectorAll('[data-day]').forEach(b=>{const go=()=>{selected=Number(b.dataset.day);airportOverview=false;render();draw()};b.onclick=e=>{if(!e.target.closest('a,input,label'))go()};b.onkeydown=e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go()}}});document.querySelectorAll('[data-check]').forEach(b=>b.onchange=()=>{done[b.dataset.check]=b.checked;try{localStorage.setItem('chile-days',JSON.stringify(done))}catch(e){}document.getElementById('progress').textContent=Object.values(done).filter(Boolean).length+'/15'})}
 
 function activeDays(){return days.map((d,i)=>({d,i})).filter(({d,i})=>selected>=0?i===selected:filter==='Todos'||d[0]===filter)}
 function visibleAirports(){
@@ -51,6 +51,7 @@ function airportPopup(a){
  return '<strong>'+a.name+' ('+a.code+')</strong><br>'+a.city+' · '+(a.local?'Aeródromo regional':a.outsideRoute?'Aeroporto internacional · Patagônia austral':'Aeroporto regional')+'<p>'+a.note+'</p>'+timePopup(a.key)+'<a href="'+url(a.key)+'" target="_blank" rel="noopener">Localização no Google Maps ↗</a><br><a href="'+a.source+'" target="_blank" rel="noopener">Ficha oficial DGAC ↗</a>'+(rentalBranches[a.key]?'<p class="airport-rentals"><b>Locadoras:</b> '+rentalBranches[a.key].map(([name,site])=>'<a href="'+site+'" target="_blank" rel="noopener">'+name+'</a>').join(' · ')+'<br><a href="planejamento.html#locadoras">Comparar locadoras ↗</a></p>':'');
 }
 function draw(){
+ if(dayPicker)dayPicker.value=String(selected);
  document.getElementById('maptitle').textContent=selected>=0?'Dia '+(selected+1)+' · '+days[selected][1]:airportOverview?'Sul do Chile e Patagônia austral':filter==='Todos'?'Mapa da viagem':filter;
  const overviewButton=document.getElementById('airportOverview');overviewButton.setAttribute?.('aria-pressed',String(airportOverview));
  airportMarkers.clear();rentalMarkers.clear();stayMarkers.clear();
@@ -66,26 +67,26 @@ function draw(){
    if(airportByKey[k])return; // airport endpoints are drawn with their own symbols
    const time=markerTime(k,active);
    const icon=L.divIcon({className:'route-point-icon',html:'<div class="marker" style="background:'+regions[d[0]]+';width:28px;height:28px">'+(selected>=0?j+1:i+1)+'</div>'+(time?'<span class="map-drive-chip">'+time+'</span>':''),iconSize:[28,28],iconAnchor:[14,14]});
-   L.marker(lat(k),{icon,title:p[k][0]+(time?' · '+time:'')}).addTo(layer).bindPopup('<b>'+p[k][0]+'</b>'+timePopup(k,active)+'<br><a href="'+url(k)+'" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>');
+   L.marker(lat(k),{icon,title:p[k][0]+(time?' · '+time:'')}).addTo(layer).bindPopup('<b>'+p[k][0]+'</b>'+timePopup(k,active)+'<br><a href="'+url(k)+'" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>',{maxWidth:260,maxHeight:280});
   });
  });
  visibleAirports().forEach(a=>{
   const time=markerTime(a.key,active);
   const icon=L.divIcon({className:'airport-icon',html:'<div class="airport-marker'+(a.local?' local':'')+'"><span aria-hidden="true">✈</span><strong>'+a.code+(a.outsideRoute?' · Punta Arenas':'')+'</strong></div>'+(time?'<span class="map-drive-chip airport-drive-chip">'+time+'</span>':''),iconSize:[a.outsideRoute?136:58,30],iconAnchor:[a.outsideRoute?68:29,15]});
-  const marker=L.marker(lat(a.key),{icon,title:a.city+' – '+a.name+' ('+a.code+')',zIndexOffset:700}).addTo(layer).bindPopup(airportPopup(a));
+  const marker=L.marker(lat(a.key),{icon,title:a.city+' – '+a.name+' ('+a.code+')',zIndexOffset:700}).addTo(layer).bindPopup(airportPopup(a),{maxWidth:260,maxHeight:280});
   airportMarkers.set(a.key,marker);
   if(selected<0&&!seen.has(a.key)&&(!a.outsideRoute||airportOverview))bounds.push(lat(a.key));
  });
  visibleRentals().forEach(a=>{
   const branches=rentalBranches[a.key], label='🚗 '+a.code+' · '+branches.length;
   const icon=L.divIcon({className:'rental-map-icon',html:'<div class="rental-map-marker">'+label+'</div>',iconSize:[84,26],iconAnchor:[42,showAirports||seen.has(a.key)?-19:13]});
-  const marker=L.marker(lat(a.key),{icon,title:'Locadoras de veículos · '+a.city+' ('+a.code+')',zIndexOffset:850}).addTo(layer).bindPopup(rentalPopup(a));
+  const marker=L.marker(lat(a.key),{icon,title:'Locadoras de veículos · '+a.city+' ('+a.code+')',zIndexOffset:850}).addTo(layer).bindPopup(rentalPopup(a),{maxWidth:260,maxHeight:280});
   rentalMarkers.set(a.key,marker);
   if(selected<0&&!seen.has(a.key))bounds.push(lat(a.key));
  });
  visibleStays().forEach(b=>{
   const icon=L.divIcon({className:'stay-map-icon',html:'<div class="stay-map-marker">🏠 B'+b.index+' · '+b.nights+'n</div>',iconSize:[78,25],iconAnchor:[88,34]});
-  const marker=L.marker(lat(b.key),{icon,title:'Hospedagem · '+b.name+' · '+stayNights(b),zIndexOffset:800}).addTo(layer).bindPopup(stayDetails(b));
+  const marker=L.marker(lat(b.key),{icon,title:'Hospedagem · '+b.name+' · '+stayNights(b),zIndexOffset:800}).addTo(layer).bindPopup(stayDetails(b),{maxWidth:260,maxHeight:280});
   stayMarkers.set(b.key,marker);
   if(!seen.has(b.key))bounds.push(lat(b.key));
  });
@@ -145,11 +146,13 @@ const status=document.getElementById('mapstatus');let mapLoadingTimer=null;
 function setMapLoading(pending){clearTimeout(mapLoadingTimer);mapLoadingTimer=null;document.getElementById('mapLoading').hidden=!pending;document.getElementById('map').setAttribute?.('aria-busy',String(pending));if(pending)mapLoadingTimer=setTimeout(()=>{if(map)fallback()},18000);}
 function fallback(){setMapLoading(false);if(map){const oldMap=map;map=null;oldMap.remove();}status.textContent='Mapa base indisponível ou modo local. Exibindo esquema geográfico aproximado, sem rodovias. Os links do Google Maps continuam disponíveis.';draw();}
 document.getElementById('share').onclick=async()=>{const button=document.getElementById('share');if(button.disabled)return;if(location.protocol==='file:'){alert('Publique no GitHub Pages antes de compartilhar o link.');return;}button.disabled=true;button.setAttribute?.('data-loading','true');button.textContent='Compartilhando…';try{if(navigator.share){await navigator.share({title:document.title,url:location.href});}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);alert('Link copiado!');}else{prompt('Copie o link:',location.href);}}catch(e){if(e.name!=='AbortError')prompt('Copie o link:',location.href);}finally{button.disabled=false;button.setAttribute?.('data-loading','false');button.textContent='Compartilhar'}};
+const dayPicker=document.getElementById('mapDaySelect');
+if(dayPicker){dayPicker.innerHTML='<option value="-1">Roteiro completo</option>'+days.map((d,i)=>'<option value="'+i+'">Dia '+(i+1)+' · '+d[1]+'</option>').join('');dayPicker.onchange=()=>{selected=Number(dayPicker.value);filter='Todos';airportOverview=false;render();draw();};}
 document.getElementById('driveSummary').textContent=driveLabel(driveTotal(drivingLegs.flat()));
 render();
 if(window.L && location.protocol!=='file:'){
  try{
-  map=L.map('map',{scrollWheelZoom:true});map.on?.('zoomend',updateMapTimeClass);let errors=0;setMapLoading(true);
+  map=L.map('map',{scrollWheelZoom:false});map.on?.('zoomend',updateMapTimeClass);let errors=0;setMapLoading(true);
   const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
   base.on('loading',()=>{if(map){errors=0;setMapLoading(true)}});
   base.on('load',()=>{if(map){setMapLoading(false);status.textContent=errors?'Mapa carregado com falhas em algumas áreas. Os links do Google Maps continuam disponíveis.':'Mapa online OpenStreetMap. Se indisponível, será exibido um esquema geográfico.'}});
@@ -159,3 +162,4 @@ if(window.L && location.protocol!=='file:'){
 }else{fallback();}
 
 const baseHash=location.hash?.match(/^#base-([1-5])$/);if(baseHash){document.getElementById('stayMapPanel').open=true;focusStay(stayBases[Number(baseHash[1])-1].key);}
+

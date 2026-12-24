@@ -218,3 +218,196 @@ button[data-loading="true"]::before{content:"";display:inline-block;width:14px;h
 .private-panel .trip-session-status[data-tone=error]{color:#b34234}
 @media(max-width:800px){.trip-auth-main{padding:32px 26px}.trip-auth{min-height:520px}.trip-auth-cover{padding:24px}}
 @media(max-width:640px){.management-page #gestao{padding:20px 14px 30px}.trip-auth{grid-template-columns:1fr;min-height:0;border-radius:19px}.trip-auth-visual{min-height:210px}.trip-auth-photo{object-position:center 46%}.trip-auth-cover{padding:18px 20px;min-height:210px}.trip-auth-story{padding:20px 0 8px;margin-top:auto}.trip-auth-story>p{margin:0 0 6px;font-size:10px}.management-page .trip-auth-story h2{font-size:28px;line-height:1.08}.trip-auth-stats{display:none}.management-page .sectionwide .trip-auth-credit,.management-page .sectionwide .trip-auth-credit-license{font-size:9px}.trip-auth-main{padding:27px 21px 30px}.trip-auth-inner{max-width:none}.trip-auth-lock{width:40px;height:40px;font-size:18px;margin-bottom:12px}.trip-auth-intro{margin-bottom:23px}.trip-auth-note{margin-top:22px}.trip-private-header{margin-bottom:14px}.trip-private-header .trip-session-status{width:100%}}
+
+
+/* Responsive layout: mobile-first interaction, tablet grids, desktop unchanged. */
+html{scroll-padding-top:calc(var(--navheight) + 12px)}
+body{min-width:0}
+.topnav,.pagehead,.sectionwide,.home-launch,.route-page main,.route-page .bottom{min-width:0;max-width:100%}
+.home-card,.budget label,.attraction,.rental-card,.stay-card,.trip-workspace,.trip-private-header>div,.trip-family div>*{min-width:0}
+.pagehead,.sectionwide,.home-launch,.panel,.mapbox,.tips,.trip-workspace{overflow-wrap:anywhere}
+img{max-width:100%}
+.nav-menu-toggle{display:none}
+.mobile-route-jump,.mobile-map-tools,.mobile-day-picker{display:none}
+.tablewrap{max-width:100%;overscroll-behavior-x:contain}
+.tablewrap:focus-visible{outline-offset:2px}
+.table-scroll-note{display:none}
+.trip-quick button>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.private-panel .task>div{min-width:0;flex:1}
+.editform label input,.editform label select,.editform textarea,.budget input{min-width:0;max-width:100%}
+#tripContent .editform input[type=date],#tripContent .editform input[type=time]{min-height:44px}
+.map-frame{min-width:0}
+#map{width:100%;max-width:100%}
+.leaflet-popup-content{overflow-wrap:anywhere}
+.leaflet-popup-content a{display:inline-block;max-width:100%}
+@media(max-width:1024px){
+ .route-page main{grid-template-columns:minmax(270px,36%) minmax(0,1fr)}
+ .airport-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .management-page .trip-quick{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+}
+@media(max-width:860px){
+ :root{--navheight:64px}
+ .topnav.nav-enhanced{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:9px 14px;min-height:64px}
+ .topnav.nav-enhanced .brand{grid-column:1;grid-row:1;white-space:normal;line-height:1.2;min-width:0}
+ .topnav.nav-enhanced .brand-mark{flex-shrink:0}
+ .topnav.nav-enhanced #theme{grid-column:2;grid-row:1;min-height:44px}
+ .topnav.nav-enhanced .nav-menu-toggle{display:flex;align-items:center;justify-content:center;gap:6px;grid-column:3;grid-row:1;min-height:44px;padding:8px 10px;font-size:13px;font-weight:700}
+ .topnav.nav-enhanced .navlinks{display:none;grid-column:1/-1;grid-row:2;overflow:visible;padding:8px 0 4px;border-top:1px solid var(--line);gap:5px}
+ .topnav.nav-enhanced[data-menu-open="true"] .navlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .topnav.nav-enhanced .navlinks a{white-space:normal;min-height:44px;display:flex;align-items:center;padding:10px 12px;font-size:14px}
+ .topnav.nav-enhanced .navlinks a.private-link{grid-column:1/-1}
+ .mapbox{position:relative;top:auto}
+ .route-page main{display:flex;flex-direction:column;padding:12px 14px;gap:14px}
+ .route-page .mapbox{order:-1}
+ .route-page .panel{width:100%}
+ .mobile-route-jump{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:650}
+ .mobile-day-picker{display:grid;gap:5px;width:100%;font-size:13px;font-weight:650}
+ .mobile-day-picker select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+ .maptop{padding:14px;gap:10px}
+ .maptop>div:first-child{flex:1 1 100%}
+ .maptop>button{flex:1 1 42%;min-width:0;min-height:44px;white-space:normal;font-size:13px}
+ .map-layer-controls{gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}
+ .map-layer-controls label{white-space:normal;min-width:0;min-height:44px}
+ .map-layer-controls button{min-height:44px;white-space:normal}
+ .map-layer-controls input{flex-shrink:0;width:20px;height:20px}
+ .maptop .map-options{width:100%}
+ .map-options summary{display:list-item;font-weight:700;cursor:pointer;padding:10px 0}
+ .map-options .map-options-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .map-options-body>button{min-height:44px;white-space:normal;min-width:0;font-size:13px}
+ .map-options-body>.map-layer-controls,.map-options-body>.map-time-hint{grid-column:1/-1}
+ #map{height:clamp(300px,52vh,500px);height:clamp(300px,52svh,500px)}
+ .airport-list button,.rental-map-entry button,.stay-map-entry button{min-height:44px}
+ .airport-panel summary{min-height:44px;padding:10px 0}
+ .detail{padding-left:0}
+ .detail a{min-height:38px;padding:7px 0}
+ .check{min-height:44px}
+ .check input{width:20px;height:20px;flex-shrink:0}
+ .route-page #days .day{padding:12px 15px}
+ .management-page #gestao:has(#tripPrivate:not([hidden])){padding:16px 14px 28px}
+ .management-page #tripPrivate:not([hidden]){display:block}
+ .management-page #tripTabs{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0;overflow:visible}
+ .management-page #tripTabs button{min-height:44px;white-space:normal;text-align:center;padding:8px 6px;overflow-wrap:anywhere}
+ .management-page .trip-dashgrid{grid-template-columns:minmax(0,1fr)}
+ .table-scroll-note{display:block;color:var(--muted);font-size:12px;margin:10px 0 0}
+ .private-panel .tablewrap{max-height:none;margin-top:8px}
+ .trip-record-table table,.trip-record-table thead,.trip-record-table tbody,.trip-record-table tr,.trip-record-table td{display:block;width:100%;min-width:0}
+ .trip-record-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .private-panel .trip-record-table{border:0;overflow:visible}
+ .trip-record-table tbody{display:grid;gap:12px}
+ .trip-record-table tr{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper)}
+ .private-panel .trip-record-table td{padding:7px 0;border:0;white-space:pre-wrap}
+ .trip-record-table td[data-label]:not(:empty){display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:8px}
+ .trip-record-table td[data-label]:not(:empty)::before{content:attr(data-label);color:var(--muted);font-weight:650}
+ .trip-record-table td[data-label]:empty{display:none}
+ .trip-record-table td:first-child{border-bottom:1px solid var(--line);padding:0 0 10px;margin-bottom:4px}
+ .trip-record-table td:first-child button{width:100%;min-height:44px}
+}
+@media(min-width:861px){
+ .map-options{display:contents}
+ .map-options summary{display:none}
+ .map-options-body{display:contents}
+ /* A closed details element cannot hide the desktop map controls. */
+ .map-options:not([open])>.map-options-body{display:contents}
+}
+@media(max-width:600px){
+ body{font-size:15px}
+ .pagehead{padding:22px 14px 10px}
+ .pagehead h1{font-size:clamp(27px,7.5vw,36px)}
+ .pagehead .summary-pill{white-space:normal}
+ .home-page header{min-height:0;padding:30px 16px 48px}
+ .home-page header h1{font-size:clamp(34px,9vw,48px);line-height:1.08}
+ header small{letter-spacing:1.5px}
+ header p{font-size:15px}
+ .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stats div{min-width:0;padding:12px}
+ .stats b{font-size:20px}
+ .stats span{display:block;overflow-wrap:anywhere}
+ .home-page .hero-actions{display:grid;grid-template-columns:1fr;margin-top:18px}
+ .hero-actions a{text-align:center;min-height:46px}
+ .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .home-card{padding:13px}
+ .home-route-note{padding:13px}
+ .home-route-note .btn{width:100%;text-align:center;min-height:44px}
+ .tools{display:grid;grid-template-columns:minmax(0,1fr)}
+ .tools input{width:100%;font-size:16px;min-height:44px}
+ .filters{gap:6px}
+ .filters button{font-size:13px;min-height:44px;padding:7px 10px}
+ .attractions{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+ .attraction .body{padding:15px}
+ .attraction a:not(.credit a){min-height:36px;display:inline-block;padding:5px 0}
+ .budget{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px;gap:12px}
+ .budget label:last-child{grid-column:1/-1}
+ .budget input{font-size:16px;min-height:44px;width:100%}
+ .budget output{font-size:25px;overflow-wrap:anywhere}
+ .rental-grid,.stay-grid{grid-template-columns:minmax(0,1fr)}
+ .rental-section{margin-top:24px}
+ .rental-card a,.stay-card a{display:inline-block;padding:5px 0}
+ .paneltop,.tips{padding:15px}
+ .legend{padding:12px 14px;gap:8px 12px}
+ .note{padding:12px 14px}
+ .map-loading{max-width:calc(100% - 24px);white-space:normal}
+ .leaflet-popup-content{max-width:calc(100vw - 90px)!important;max-height:40vh;overflow-y:auto;margin:13px 18px}
+ .leaflet-popup-content-wrapper{max-width:calc(100vw - 48px)}
+ .map-arrivals{min-width:0}
+ .leaflet-touch .leaflet-bar a{width:36px;height:36px;line-height:36px}
+ .management-page #gestao{padding:14px 12px 24px}
+ .trip-auth{grid-template-columns:minmax(0,1fr)}
+ .trip-auth-main{grid-row:1;padding:24px 18px}
+ .trip-auth-visual{grid-row:2;min-height:150px}
+ .trip-auth-cover{min-height:150px;padding:15px 17px}
+ .trip-auth-story{padding:14px 0 8px}
+ .trip-auth-story h2{font-size:24px!important}
+ .trip-auth-inner h1{font-size:30px}
+ .trip-auth-intro{margin:10px 0 20px}
+ .trip-auth-note{margin-top:18px;padding-top:15px}
+ #tripPassword::placeholder{font-size:12px}
+ .management-page #tripLogin .trip-password-toggle{min-width:62px;padding:0 9px}
+ .management-page .private-panel{padding:10px}
+ .management-page #tripPrivate .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .private-panel .metric{padding:12px}
+ .management-page .trip-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .management-page .trip-quick button{min-height:70px;align-items:center;padding:9px;gap:7px}
+ .trip-quick button small{display:block;line-height:1.3;font-size:11px}
+ .trip-quick button strong{font-size:13px}
+ .trip-icon{width:28px;height:28px;font-size:17px}
+ .trip-add{display:none}
+ .trip-box{padding:13px}
+ .trip-toolbar{display:grid;grid-template-columns:minmax(0,1fr)}
+ .trip-toolbar input{min-width:0;width:100%;min-height:44px;font-size:16px}
+ .trip-toolbar button{min-height:44px}
+ .management-page .trip-workspace .actions{align-items:flex-start}
+ .management-page .trip-workspace .actions>div{display:flex;gap:6px;flex-wrap:wrap}
+ .management-page .trip-workspace .actions button{min-height:44px}
+ #tripContent .editform{grid-template-columns:minmax(0,1fr);gap:12px!important}
+ #tripContent .editform input:not([type=checkbox]),#tripContent .editform select,#tripContent .editform textarea{font-size:16px;min-height:46px}
+ #tripContent .editactions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #tripContent .editactions button{width:100%;min-height:46px;margin:0}
+ #tripContent .trip-danger{margin:8px 0 0}
+ .trip-skeleton{gap:8px}
+ .skeleton-card{padding:12px}
+ .loading-toast{bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 20px);font-size:13px;padding:12px}
+ footer{padding:23px 14px}
+}
+@media(max-width:370px){
+ .topnav.nav-enhanced{padding:8px;gap:5px}
+ .topnav.nav-enhanced .brand{font-size:11px;gap:5px}
+ .topnav.nav-enhanced .brand-mark{width:28px;height:28px}
+ .topnav.nav-enhanced #theme,.topnav.nav-enhanced .nav-menu-toggle{padding:7px;font-size:12px}
+ .home-grid,.budget,.management-page .trip-quick{grid-template-columns:minmax(0,1fr)}
+ .management-page #tripTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .airport-list{grid-template-columns:minmax(0,1fr)}
+ .map-options-body>button{font-size:12px}
+ .trip-auth-main{padding:20px 15px}
+ .trip-auth-inner h1{font-size:27px}
+ .trip-record-table td[data-label]:not(:empty){grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ .topnav{position:relative}
+ #map{height:66vh;min-height:230px}
+ .leaflet-popup-content{max-height:45vh}
+}
+@media(min-width:861px){.detail .mobile-route-jump{display:none}}
+@media(max-width:860px){.detail .mobile-route-jump{display:flex;margin:0 0 10px}}
+@media(max-width:860px){
+ .private-panel .tablewrap:not(.trip-record-table)::before{content:"Deslize para ver todas as colunas →";display:block;position:sticky;left:0;width:fit-content;max-width:100%;font-size:12px;color:var(--muted);padding:8px 11px;background:var(--paper)}
+}

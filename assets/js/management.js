@@ -34,7 +34,7 @@ function loadingSkeleton(){
 async function call(action,params={},secret=password){const token=beginLoading(statusTarget().textContent);const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,password:secret,...params}),credentials:'omit',cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);const out=await res.json();if(out.status!=='success')throw Error(out.message||'Operação recusada');return out.data;}finally{clearTimeout(timeout);endLoading(token)}}
 function errorText(e){return e.name==='AbortError'?'Tempo limite excedido. Tente novamente.':e instanceof TypeError?'Não foi possível acessar a API. Confira a implantação e a conexão.':e.message}
 function buttons(){const el=$('tripTabs');el.replaceChildren();tabs.forEach(t=>{const b=node('button',t,t===active?'active':'');b.type='button';b.disabled=busy;b.setAttribute('aria-pressed',String(t===active));b.onclick=()=>load(t);el.append(b)});$('tripRefresh').disabled=busy}
-function table(rows,hasHeader=true){const wrap=node('div',undefined,'tablewrap'),table=node('table');wrap.append(table);const body=node('tbody');table.append(body);rows.forEach((row,i)=>{const tr=node('tr');row.forEach(value=>tr.append(node(i===0&&hasHeader?'th':'td',String(value??''))));body.append(tr)});return wrap}
+function table(rows,hasHeader=true){const wrap=node('div',undefined,'tablewrap');wrap.setAttribute('tabindex','0');wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Tabela de dados; deslize para ver todas as colunas');const table=node('table');wrap.append(table);const body=node('tbody');table.append(body);rows.forEach((row,i)=>{const tr=node('tr');row.forEach(value=>tr.append(node(i===0&&hasHeader?'th':'td',String(value??''))));body.append(tr)});return wrap}
 function meaningful(row){return row.some(v=>String(v??'').trim()!==''&&String(v).toUpperCase()!=='FALSE')}
 
 const editableTabs=['Outros gastos','Roteiro','Hospedagens','Transportes','Destinos','Configurações'];
@@ -159,9 +159,9 @@ function editableTable(name,rows){
   const filtered=entries.filter(({r})=>r.join(' ').toLocaleLowerCase('pt-BR').includes(q));
   if(!filtered.length){list.append(node('p',entries.length?'Nenhum resultado para esta busca.':'Nenhum lançamento cadastrado. Use os botões acima para começar.','trip-empty'));return}
   list.append(node('p',filtered.length+' lançamento(s)','muted'));
-  const wrap=node('div',undefined,'tablewrap'),t=node('table'),body=node('tbody'),header=node('thead'),tr=node('tr');
-  tr.append(node('th','Ações'));(rows[0]||[]).forEach(v=>tr.append(node('th',String(v??''))));header.append(tr);t.append(header,body);wrap.append(t);
-  filtered.forEach(({r,row})=>{const tr=node('tr'),cell=node('td');cell.append(editorButton(name,row,'Editar / excluir',profileFor(name,rows,row)));tr.append(cell);r.forEach(v=>tr.append(node('td',String(v??''))));body.append(tr)});list.append(wrap);
+  const wrap=node('div',undefined,'tablewrap trip-record-table'),t=node('table'),body=node('tbody'),header=node('thead'),tr=node('tr');t.setAttribute('role','table');header.setAttribute('role','rowgroup');body.setAttribute('role','rowgroup');tr.setAttribute('role','row');
+  const headings=['Ações',...(rows[0]||[])];headings.forEach(v=>{const th=node('th',String(v??''));th.setAttribute('role','columnheader');th.setAttribute('scope','col');tr.append(th)});header.append(tr);t.append(header,body);wrap.append(t);
+  filtered.forEach(({r,row})=>{const tr=node('tr'),cell=node('td');tr.setAttribute('role','row');cell.setAttribute('role','cell');cell.append(editorButton(name,row,'Editar / excluir',profileFor(name,rows,row)));tr.append(cell);r.forEach((v,i)=>{const td=node('td',String(v??''));td.setAttribute('role','cell');td.setAttribute('data-label',String(headings[i+1]||'Campo '+(i+1)));tr.append(td)});body.append(tr)});list.append(wrap);
  }search.oninput=drawList;drawList();
 }
 function money(v){const s=String(v??'').replace(/[^0-9,.-]/g,'');if(!s||!/[0-9]/.test(s))return 0;return Number(s.replace(/\./g,'').replace(',','.'))||0}
