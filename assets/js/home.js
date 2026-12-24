@@ -1,0 +1,1 @@
+try{const done=JSON.parse(localStorage.getItem('chile-days')||'{}');document.getElementById('progress').textContent=Object.values(done).filter(Boolean).length+'/15'}catch(e){};fillPhoto(document.getElementById('heroPhoto'),'Puerto Varas',document.getElementById('heroCredit'));

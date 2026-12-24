@@ -1,0 +1,4 @@
+const photoCache=new Map();
+async function loadPhoto(title){
+if(!photoCache.has(title))photoCache.set(title,(async()=>{try{const u='https://es.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',titles:title,redirects:'1',prop:'pageimages',piprop:'thumbnail|name',pithumbsize:'800',format:'json',origin:'*'});const j=await fetch(u).then(r=>r.json());const page=Object.values(j.query.pages)[0];if(!page.thumbnail||!page.pageimage)return null;return {src:page.thumbnail.source,credit:'https://es.wikipedia.org/wiki/Archivo:'+encodeURIComponent(page.pageimage)};}catch(e){return null;}})());return photoCache.get(title);}
+async function fillPhoto(el,title,credit){const photo=await loadPhoto(title);if(!photo||!el.isConnected)return;el.onload=()=>{el.hidden=false;if(credit){credit.href=photo.credit;credit.hidden=false;}};el.onerror=()=>{el.hidden=true;};el.src=photo.src;}

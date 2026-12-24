@@ -1,0 +1,1 @@
+try{document.body.classList.toggle('dark',localStorage.getItem('chile-theme')==='dark')}catch(e){}document.getElementById('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');try{localStorage.setItem('chile-theme',dark?'dark':'light')}catch(e){}};

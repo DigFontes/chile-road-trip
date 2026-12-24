@@ -1,10 +1,18 @@
 # Chile Road Trip
 
-Site estático publicado por GitHub Pages.
+Site estático publicado por GitHub Pages, com páginas independentes e recursos compartilhados em `assets/`.
+
+- `index.html`: início e navegação.
+- `roteiro.html`: roteiro e mapa.
+- `destinos.html`: atrações e fotos.
+- `planejamento.html`: simulação local de orçamento.
+- `gestao.html`: área autenticada e integração Google Sheets.
+
+Links antigos com `#roteiro`, `#lugares`, `#planejamento` e `#gestao` continuam funcionando por redirecionamento. A gestão permanece em uma página independente com navegação interna para manter a sessão em memória. Sair dessa página e retornar exige novo login.
 
 ## Central de gestão
 
-Acesse [Gestão privada](https://digfontes.github.io/chile-road-trip/#gestao) e entre com a senha da viagem. Os atalhos do Painel abrem os formulários nas abas de origem:
+Acesse [Gestão privada](https://digfontes.github.io/chile-road-trip/gestao.html) e entre com a senha da viagem. Os atalhos do Painel abrem os formulários nas abas de origem:
 
 - Passagens e carro: Transportes (tipos Voo e Carro alugado).
 - Hospedagens: Hospedagens (valor total e valor já pago).
@@ -26,4 +34,5 @@ Não execute testes de gravação na planilha real sem autorização. O teste ab
 
 ```sh
 node tests/management.test.cjs
+node tests/navigation.test.cjs
 ```
