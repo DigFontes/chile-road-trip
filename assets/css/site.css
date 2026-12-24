@@ -123,3 +123,15 @@ footer{margin-top:auto}
 
 /* Local attraction photographs: visible during lazy loading; text stays as an offline fallback. */
 .photo img[hidden],#heroPhoto[hidden]{display:none!important}.credit{line-height:1.45}.photo span{max-width:90%;overflow-wrap:anywhere}
+
+/* Airports are separate from tourist route stops, not extra legs of the itinerary. */
+.airport-marker{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;border:2px solid white;border-radius:9px;background:#2659a6;color:white;box-shadow:0 2px 6px #0005;font:700 11px/1 system-ui,sans-serif;white-space:nowrap}
+.airport-marker span{font-size:15px}.airport-marker.local{background:#475569}.airport-icon{background:none!important;border:0!important}
+.airport-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:650}
+.airport-mini{display:inline-grid;place-items:center;border-radius:4px;background:#2659a6;color:white;font-style:normal;width:19px;height:19px;margin-right:4px}
+.airport-panel{padding:12px 18px;border-top:1px solid var(--line)}.airport-panel summary{font-weight:700;cursor:pointer}
+.airport-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.airport-list button{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;padding:7px;text-align:left}
+.airport-code{font-weight:800;white-space:nowrap;color:#2659a6}.dark .airport-code{color:#a4c7ff}.airport-list button:hover .airport-code{color:inherit}
+.airport-panel p{margin:8px 0 0}
+@media(max-width:720px){.airport-list{grid-template-columns:repeat(2,minmax(0,1fr))}.airport-panel{padding:12px}.airport-toggle{padding:4px 0}}

@@ -16,7 +16,21 @@ function setup(){
  return {nodes,document:{getElementById:get,querySelectorAll:()=>[],querySelector:()=>null,body:{classList:{toggle(){return false}}}},localStorage,window:{},location:{protocol:'file:'},console,URL,URLSearchParams,fetch:async()=>{throw Error('mock offline')}}
 }
 function run(ctx,...files){vm.createContext(ctx);for(const f of files)vm.runInContext(read('assets/js/'+f+'.js'),ctx,{filename:f+'.js'})}
-let c=setup();run(c,'travel-data','route');assert.equal((c.nodes.days.innerHTML.match(/data-day="/g)||[]).length,15);assert(c.nodes.map.innerHTML.includes('<svg'));assert(c.nodes.mapstatus.textContent.includes('esquema'));
+let c=setup();run(c,'travel-data','route');assert.equal((c.nodes.days.innerHTML.match(/data-day="/g)||[]).length,15);assert(c.nodes.map.innerHTML.includes('<svg'));assert(c.nodes.mapstatus.textContent.includes('esquema'));for(const code of ['PMC','MHC','ZOS','ZAL','ZCO','ZPC']){assert(c.nodes.map.innerHTML.includes(code),code);assert(c.nodes.airportList.innerHTML.includes(code),code)}assert.equal(vm.runInContext('airportInfo.length',c),6);vm.runInContext('showAirports=false;draw()',c);assert(c.nodes.map.innerHTML.includes('PMC'));assert(!c.nodes.map.innerHTML.includes('ZCO'));vm.runInContext('showAirports=true;filter="Chiloé";draw()',c);assert(c.nodes.map.innerHTML.includes('MHC'));assert(!c.nodes.map.innerHTML.includes('ZCO'));
+
+// Leaflet mock verifies the overlay markers without relying on network tiles.
+c=setup();c.location.protocol='https:';let markers=[],bounds=[];
+const fakeMap={fitBounds(v){bounds=v},setView(){},remove(){}};
+const group={addTo(){return this},clearLayers(){markers=[]}};
+c.L=c.window.L={map:()=>fakeMap,tileLayer:()=>({on(){return this},addTo(){return this}}),layerGroup:()=>group,polyline:()=>({addTo(){return this}}),divIcon:o=>o,marker:(pos,opt)=>({addTo(){markers.push({pos,opt});return this},bindPopup(){return this},openPopup(){return this}})};
+run(c,'travel-data','route');
+assert.equal(markers.filter(m=>m.opt.icon.className==='airport-icon').length,6);
+assert(bounds.some(p=>Math.abs(p[0]+38.925833)<0.00001),'Temuco included in whole-route bounds');
+vm.runInContext('selected=0;draw()',c);
+assert(markers.some(m=>m.opt.title?.includes('PMC')),'route endpoint uses airport icon');
+vm.runInContext('selected=-1;filter="Todos";showAirports=false;draw()',c);
+assert.equal(markers.filter(m=>m.opt.icon.className==='airport-icon').length,1);
+
 c=setup();run(c,'travel-data','photos','guide');assert.equal((c.nodes.attractions.innerHTML.match(/class="attraction"/g)||[]).length,20);c.nodes.searchPlace.value='Pucón';vm.runInContext('renderGuide()',c);assert(c.nodes.attractions.innerHTML.includes('Pucón'));
 c=setup();run(c,'budget');assert(c.nodes.budget.innerHTML.includes('Hospedagem'));
 for(const [hash,page] of [['#roteiro','roteiro.html'],['#lugares','destinos.html'],['#planejamento','planejamento.html'],['#gestao','gestao.html']]){let target;vm.runInNewContext(read('assets/js/legacy.js'),{URL,location:{hash,href:'https://example.test/chile-road-trip/'+hash,search:'',replace:v=>target=v},window:{addEventListener(){}}});assert.equal(target,'https://example.test/chile-road-trip/'+page)}
