@@ -93,6 +93,19 @@ const airportInfo=[
     "local": true,
     "source": "https://aipchile.dgac.gob.cl/mobile/aerodromo/designador/SCPC"
   }
+  ,{
+    "key": "air_puq",
+    "code": "PUQ",
+    "icao": "SCCI",
+    "city": "Punta Arenas",
+    "region": "Magallanes",
+    "name": "Presidente Carlos Ibáñez del Campo",
+    "lat": -53.003611,
+    "lng": -70.853611,
+    "note": "Porta de entrada da Patagônia austral. Fica fora do roteiro original de 15 dias; avalie voos internos e um trecho separado de carro.",
+    "outsideRoute": true,
+    "source": "https://aipchile.dgac.gob.cl/mobile/aerodromo/designador/SCCI"
+  }
 ];
 const airportByKey=Object.fromEntries(airportInfo.map(a=>[a.key,a]));
 airportInfo.forEach(a=>{if(a.key!=='airport')p[a.key]=[a.name+' – '+a.city+' ('+a.code+')',a.lat,a.lng]});

@@ -16,7 +16,7 @@ function setup(){
  return {nodes,document:{getElementById:get,querySelectorAll:()=>[],querySelector:()=>null,body:{classList:{toggle(){return false}}}},localStorage,window:{},location:{protocol:'file:'},console,URL,URLSearchParams,fetch:async()=>{throw Error('mock offline')}}
 }
 function run(ctx,...files){vm.createContext(ctx);for(const f of files)vm.runInContext(read('assets/js/'+f+'.js'),ctx,{filename:f+'.js'})}
-let c=setup();run(c,'travel-data','route');assert.equal((c.nodes.days.innerHTML.match(/data-day="/g)||[]).length,15);assert(c.nodes.map.innerHTML.includes('<svg'));assert(c.nodes.mapstatus.textContent.includes('esquema'));for(const code of ['PMC','MHC','ZOS','ZAL','ZCO','ZPC']){assert(c.nodes.map.innerHTML.includes(code),code);assert(c.nodes.airportList.innerHTML.includes(code),code)}assert.equal(vm.runInContext('airportInfo.length',c),6);vm.runInContext('showAirports=false;draw()',c);assert(c.nodes.map.innerHTML.includes('PMC'));assert(!c.nodes.map.innerHTML.includes('ZCO'));vm.runInContext('showAirports=true;filter="Chiloé";draw()',c);assert(c.nodes.map.innerHTML.includes('MHC'));assert(!c.nodes.map.innerHTML.includes('ZCO'));
+let c=setup();run(c,'travel-data','route');assert.equal((c.nodes.days.innerHTML.match(/data-day="/g)||[]).length,15);assert(c.nodes.map.innerHTML.includes('<svg'));assert(c.nodes.mapstatus.textContent.includes('esquema'));for(const code of ['PMC','MHC','ZOS','ZAL','ZCO','ZPC']){assert(c.nodes.map.innerHTML.includes(code),code);assert(c.nodes.airportList.innerHTML.includes(code),code)}assert.equal(vm.runInContext('airportInfo.length',c),7);assert(c.nodes.airportList.innerHTML.includes('PUQ'));assert(!c.nodes.map.innerHTML.includes('PUQ'));c.nodes.airportOverview.onclick();assert(c.nodes.map.innerHTML.includes('PUQ'));c.nodes.reset.onclick();assert(!c.nodes.map.innerHTML.includes('PUQ'));vm.runInContext('showAirports=false;draw()',c);assert(c.nodes.map.innerHTML.includes('PMC'));assert(!c.nodes.map.innerHTML.includes('ZCO'));vm.runInContext('showAirports=true;filter="Chiloé";draw()',c);assert(c.nodes.map.innerHTML.includes('MHC'));assert(!c.nodes.map.innerHTML.includes('ZCO'));
 
 // Leaflet mock verifies the overlay markers without relying on network tiles.
 c=setup();c.location.protocol='https:';let markers=[],bounds=[];
@@ -24,7 +24,7 @@ const fakeMap={fitBounds(v){bounds=v},setView(){},remove(){}};
 const group={addTo(){return this},clearLayers(){markers=[]}};
 c.L=c.window.L={map:()=>fakeMap,tileLayer:()=>({on(){return this},addTo(){return this}}),layerGroup:()=>group,polyline:()=>({addTo(){return this}}),divIcon:o=>o,marker:(pos,opt)=>({addTo(){markers.push({pos,opt});return this},bindPopup(){return this},openPopup(){return this}})};
 run(c,'travel-data','route');
-assert.equal(markers.filter(m=>m.opt.icon.className==='airport-icon').length,6);
+assert.equal(markers.filter(m=>m.opt.icon.className==='airport-icon').length,7);assert(markers.some(m=>m.opt.title?.includes('PUQ')));assert(!bounds.some(p=>p[0]<-50),'Punta Arenas outside default route bounds');c.nodes.airportOverview.onclick();assert(bounds.some(p=>p[0]<-53),'Punta Arenas included in expanded airport overview');c.nodes.reset.onclick();assert(!bounds.some(p=>p[0]<-50));
 assert(bounds.some(p=>Math.abs(p[0]+38.925833)<0.00001),'Temuco included in whole-route bounds');
 vm.runInContext('selected=0;draw()',c);
 assert(markers.some(m=>m.opt.title?.includes('PMC')),'route endpoint uses airport icon');
