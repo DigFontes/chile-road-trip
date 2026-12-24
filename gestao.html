@@ -1,8 +1,42 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestão privada | Chile Road Trip</title><link rel="stylesheet" href="assets/css/site.css?v=loading1"></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestão privada | Chile Road Trip</title><link rel="stylesheet" href="assets/css/site.css?v=login2"></head>
 <body class="management-page"><nav class="topnav" aria-label="Navegação principal"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span>CHILE / ROAD TRIP</a><div class="navlinks"><a href="index.html">Início</a><a href="roteiro.html">Roteiro &amp; mapa</a><a href="destinos.html">Destinos</a><a href="planejamento.html">Planejamento</a><a href="gestao.html" aria-current="page" class="private-link">Gestão privada</a></div><button type="button" id="theme" aria-label="Alternar tema">☾ Tema</button></nav>
-<section class="pagehead"><div class="eyebrow">Espaço dos viajantes</div><div class="headrow"><div><h1>Gestão compartilhada</h1><p>Dados e lançamentos da planilha central. A senha permanece apenas na memória desta página.</p></div></div></section><section class="sectionwide" id="gestao"><div class="private-panel"><form id="tripLogin"><label for="tripPassword">Senha da viagem</label><input id="tripPassword" type="password" required autocomplete="off" placeholder="Digite a senha compartilhada"><button class="primary" type="submit">Entrar</button></form><div id="tripLoading" class="loading-toast" aria-hidden="true" hidden><i class="loading-spinner" aria-hidden="true"></i><span id="tripLoadingText">Aguarde…</span></div><p id="tripStatus" class="status" role="status" aria-live="polite">Acesso reservado aos viajantes.</p><div id="tripPrivate" hidden><nav id="tripTabs" class="tabs" aria-label="Seções da gestão"></nav><div class="trip-workspace"><div class="actions"><h3 id="tripHeading">Painel</h3><div><button id="tripRefresh">Atualizar</button> <button id="tripLogout">Sair</button></div></div><div id="tripContent" aria-busy="false"></div><p class="muted">Dados sincronizados com Google Sheets. Painel e Gastos são calculados automaticamente; a edição acontece nas abas de origem.</p></div></div></div></section>
+<section class="sectionwide" id="gestao" aria-label="Gestão da viagem">
+ <div class="private-panel">
+  <div id="loginScreen" class="trip-auth">
+   <aside class="trip-auth-visual" aria-label="Sul do Chile">
+    <img class="trip-auth-photo" src="assets/images/osorno.jpg" alt="Vulcão Osorno e paisagem do sul do Chile" width="720" height="960">
+    <div class="trip-auth-cover">
+     <a class="trip-auth-back" href="roteiro.html">← Voltar ao roteiro</a>
+     <div class="trip-auth-story"><p>CHILE · INVERNO 2027</p><h2>Uma viagem.<br>Duas famílias.</h2><div class="trip-auth-stats"><span><b>15 dias</b> de viagem</span><span><b>5 bases</b> de hospedagem</span></div></div>
+     <a class="trip-auth-credit" href="https://commons.wikimedia.org/wiki/File:Volc%C3%A1n_Osorno,_Puerto_Varas,_Chile.jpg" target="_blank" rel="noopener">Foto: Gabriela Arriagada Bruneau</a> <a class="trip-auth-credit-license" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+    </div>
+   </aside>
+   <div class="trip-auth-main">
+    <div class="trip-auth-inner">
+     <div class="trip-auth-lock" aria-hidden="true">🔒</div>
+     <div class="trip-auth-kicker">Espaço dos viajantes</div>
+     <h1>Gestão compartilhada</h1>
+     <p class="trip-auth-intro">Acesse as reservas, despesas e o planejamento da viagem em um só lugar.</p>
+     <form id="tripLogin">
+      <label for="tripPassword">Senha da viagem</label>
+      <div class="trip-password-wrap"><input id="tripPassword" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Digite a senha compartilhada" aria-describedby="tripStatus tripAuthNote"><button id="tripPasswordToggle" class="trip-password-toggle" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+      <button id="tripLoginSubmit" class="primary trip-login-submit" type="submit">Entrar na gestão</button>
+      <p id="tripStatus" class="status trip-auth-status" role="status" aria-live="polite" hidden></p>
+     </form>
+     <div id="tripAuthNote" class="trip-auth-note"><span aria-hidden="true">✓</span><div><strong>Acesso reservado aos viajantes</strong><p>Use a senha compartilhada do grupo. A senha não é salva pelo site.</p></div></div>
+    </div>
+   </div>
+  </div>
+  <div id="tripLoading" class="loading-toast" aria-hidden="true" hidden><i class="loading-spinner" aria-hidden="true"></i><span id="tripLoadingText">Aguarde…</span></div>
+  <div id="tripPrivate" hidden>
+   <div class="trip-private-header"><div><p class="trip-auth-kicker">Espaço dos viajantes</p><h1>Gestão compartilhada</h1><p class="muted">Reservas, despesas e planejamento da viagem.</p></div><p id="tripSessionStatus" class="status trip-session-status" role="status" aria-live="polite"></p></div>
+   <nav id="tripTabs" class="tabs" aria-label="Seções da gestão"></nav>
+   <div class="trip-workspace"><div class="actions"><h3 id="tripHeading">Painel</h3><div><button id="tripRefresh" type="button">Atualizar</button> <button id="tripLogout" type="button">Sair</button></div></div><div id="tripContent" aria-busy="false"></div><p class="muted">Dados sincronizados com Google Sheets. Painel e Gastos são calculados automaticamente; a edição acontece nas abas de origem.</p></div>
+  </div>
+ </div>
+</section>
 <footer>Chile Road Trip · Inverno 2027 · Planejamento independente</footer>
 <script src="assets/js/theme.js" defer></script>
-<script src="assets/js/management.js?v=loading1" defer></script>
+<script src="assets/js/management.js?v=login2" defer></script>
 </body></html>

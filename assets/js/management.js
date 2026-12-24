@@ -3,7 +3,10 @@ const API='https://script.google.com/macros/s/AKfycbwsK-Co_VxdRlAETynx3HFPcgMUSe
 const tabs=['Painel','Gastos','Outros gastos','Roteiro','Hospedagens','Transportes','Destinos','Checklist','Configurações'];
 const $=id=>document.getElementById(id);
 let password='',active='Painel',generation=0,busy=false,loginPending=false,loadingToken=0;
-const status=message=>{$('tripStatus').textContent=message};
+const statusTarget=()=>$(password?'tripSessionStatus':'tripStatus');
+const status=(message,tone='info')=>{const target=statusTarget();target.textContent=message;target.hidden=!message;target.setAttribute('data-tone',tone);};
+function maskPassword(){const input=$('tripPassword'),toggle=$('tripPasswordToggle');input.type='password';toggle.textContent='Mostrar';toggle.setAttribute('aria-label','Mostrar senha');toggle.setAttribute('aria-pressed','false');}
+$('tripPasswordToggle').onclick=()=>{const input=$('tripPassword'),toggle=$('tripPasswordToggle');if(input.disabled)return;const show=input.type==='password';input.type=show?'text':'password';toggle.textContent=show?'Ocultar':'Mostrar';toggle.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');toggle.setAttribute('aria-pressed',String(show));};
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el}
 
 function beginLoading(label){
@@ -28,7 +31,7 @@ function loadingSkeleton(){
  const block=node('div',undefined,'skeleton-card skeleton-wide');for(let i=0;i<4;i++)block.append(node('div',undefined,'skeleton-line'));skeleton.append(block);return skeleton;
 }
 
-async function call(action,params={},secret=password){const token=beginLoading($('tripStatus').textContent);const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,password:secret,...params}),credentials:'omit',cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);const out=await res.json();if(out.status!=='success')throw Error(out.message||'Operação recusada');return out.data;}finally{clearTimeout(timeout);endLoading(token)}}
+async function call(action,params={},secret=password){const token=beginLoading(statusTarget().textContent);const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,password:secret,...params}),credentials:'omit',cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);const out=await res.json();if(out.status!=='success')throw Error(out.message||'Operação recusada');return out.data;}finally{clearTimeout(timeout);endLoading(token)}}
 function errorText(e){return e.name==='AbortError'?'Tempo limite excedido. Tente novamente.':e instanceof TypeError?'Não foi possível acessar a API. Confira a implantação e a conexão.':e.message}
 function buttons(){const el=$('tripTabs');el.replaceChildren();tabs.forEach(t=>{const b=node('button',t,t===active?'active':'');b.type='button';b.disabled=busy;b.setAttribute('aria-pressed',String(t===active));b.onclick=()=>load(t);el.append(b)});$('tripRefresh').disabled=busy}
 function table(rows,hasHeader=true){const wrap=node('div',undefined,'tablewrap'),table=node('table');wrap.append(table);const body=node('tbody');table.append(body);rows.forEach((row,i)=>{const tr=node('tr');row.forEach(value=>tr.append(node(i===0&&hasHeader?'th':'td',String(value??''))));body.append(tr)});return wrap}
@@ -188,11 +191,11 @@ if(editableTabs.includes(name)){editableTable(name,rows);return}const filtered=r
 async function load(name,success){if(!password||busy)return;const g=++generation;active=name;busy=true;buttons();$('tripHeading').textContent=name;$('tripContent').replaceChildren(loadingSkeleton());buttonPending($('tripRefresh'),true,'Atualizando…');status('Consultando Google Sheets…');try{const data=await call(name==='Painel'?'dashboard':'read',{sheet:name});if(g!==generation)return;if(!data||!Array.isArray(data.valores))throw Error('Resposta inesperada da API');render(name,data.valores);status(success||'Sincronizado às '+new Date().toLocaleTimeString('pt-BR'));}catch(e){if(g===generation){$('tripContent').replaceChildren(node('p','Não foi possível carregar os dados. Clique em Atualizar para tentar novamente.','trip-empty'));status(errorText(e));}}finally{if(g===generation){busy=false;buttonPending($('tripRefresh'),false,'Atualizar');buttons()}}}
 $('tripLogin').addEventListener('submit',async e=>{
  e.preventDefault();if(loginPending||password)return;loginPending=true;
- const form=$('tripLogin'),input=$('tripPassword'),secret=input.value,button=form.querySelector('button');
- button.disabled=true;input.disabled=true;form.setAttribute('aria-busy','true');buttonPending(button,true,'Entrando…');status('Validando acesso…');
- try{await call('login',{},secret);password=secret;input.value='';form.hidden=true;$('tripPrivate').hidden=false;await load('Painel');}
- catch(err){status(errorText(err));}
- finally{loginPending=false;input.disabled=false;button.disabled=false;buttonPending(button,false,'Entrar');form.setAttribute('aria-busy','false');}
+ const form=$('tripLogin'),input=$('tripPassword'),secret=input.value,button=$('tripLoginSubmit'),toggle=$('tripPasswordToggle');
+ button.disabled=true;input.disabled=true;toggle.disabled=true;maskPassword();form.setAttribute('aria-busy','true');buttonPending(button,true,'Entrando…');status('Validando acesso…');
+ try{await call('login',{},secret);password=secret;input.value='';form.hidden=true;$('loginScreen').hidden=true;$('tripPrivate').hidden=false;$('tripStatus').hidden=true;$('tripStatus').textContent='';await load('Painel');}
+ catch(err){status(errorText(err),'error');}
+ finally{loginPending=false;input.disabled=false;toggle.disabled=false;button.disabled=false;buttonPending(button,false,'Entrar na gestão');form.setAttribute('aria-busy','false');if(!password)input.focus?.();}
 });
-$('tripRefresh').onclick=()=>load(active);$('tripLogout').onclick=()=>{generation++;password='';busy=false;resetLoading();buttonPending($('tripRefresh'),false,'Atualizar');$('tripContent').replaceChildren();$('tripTabs').replaceChildren();$('tripPrivate').hidden=true;$('tripLogin').hidden=false;$('tripPassword').value='';status('Sessão encerrada.');};
+$('tripRefresh').onclick=()=>load(active);$('tripLogout').onclick=()=>{generation++;password='';busy=false;resetLoading();buttonPending($('tripRefresh'),false,'Atualizar');$('tripContent').replaceChildren();$('tripTabs').replaceChildren();$('tripPrivate').hidden=true;$('tripSessionStatus').textContent='';$('loginScreen').hidden=false;$('tripLogin').hidden=false;$('tripPassword').value='';maskPassword();status('Sessão encerrada.');$('tripPassword').focus?.();};
 })();
