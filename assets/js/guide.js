@@ -13,10 +13,10 @@ function renderGuide(){
  const list=guide.filter(g=>(category==='Todos'||g[1]===category)&&normalize(g.join(' ')).includes(q));
  const root=document.getElementById('attractions');
  root.innerHTML=list.length?list.map((g,i)=>{
-   const key=g[0],name=p[key][0],photo=photoFor(key),e=escapeAttr;
+   const key=g[0],name=p[key][0],photo=photoFor(key),e=escapeAttr,drive=destinationDrive(key);
    const img=photo?'<img src="'+e(photo.src)+'" alt="'+e(name)+'" data-photo="'+e(key)+'" loading="'+(i<4?'eager':'lazy')+'" decoding="async">':'';
    const credit=photo?'<p class="credit"><a href="'+e(photo.source)+'" target="_blank" rel="noopener">Foto: '+e(photo.author)+'</a> · <a href="'+e(photo.licenseUrl)+'" target="_blank" rel="noopener">'+e(photo.license)+'</a></p>':'';
-   return '<article class="attraction"><div class="photo'+(photo?' is-loading':'')+'"'+(photo?' aria-busy="true"':'')+'><span>'+e(name)+'</span>'+(photo?'<div class="photo-loading" aria-hidden="true"><i class="loading-spinner"></i>Carregando foto…</div>':'')+img+'</div><div class="body"><span class="pill">'+e(g[1])+' · '+e(g[2])+'</span><h3>'+e(name)+'</h3><p>'+e(g[4])+'</p><p class="winter"><b>No inverno:</b> '+e(g[5])+'</p><a href="'+e(url(key))+'" target="_blank" rel="noopener">Localização no Maps ↗</a>'+credit+'</div></article>';
+   return '<article class="attraction"><div class="photo'+(photo?' is-loading':'')+'"'+(photo?' aria-busy="true"':'')+'><span>'+e(name)+'</span>'+(photo?'<div class="photo-loading" aria-hidden="true"><i class="loading-spinner"></i>Carregando foto…</div>':'')+img+'</div><div class="body"><span class="pill">'+e(g[1])+' · visita '+e(g[2])+'</span><h3>'+e(name)+'</h3><p>'+e(g[4])+'</p>'+(drive?'<div class="attraction-drive"><strong>🚙 '+e(driveLabel(drive.leg))+'</strong><span>Desde '+e(p[drive.leg.from][0])+(drive.ferry?' · dia com balsa':'')+'</span>'+(drive.intermediate?'<span>Desde '+e(p[drive.start][0])+' (via paradas): '+e(driveLabel(drive.cumulative))+'</span>':'')+'<a href="roteiro.html#dia-'+(drive.day+1)+'">Ver dia '+(drive.day+1)+' do roteiro ↗</a></div>':'')+'<p class="winter"><b>No inverno:</b> '+e(g[5])+'</p><a href="'+e(url(key))+'" target="_blank" rel="noopener">Localização no Maps ↗</a>'+credit+'</div></article>';
  }).join(''):'<p>Nenhum destino encontrado.</p>';
  // The image starts visible; loading="lazy" is ineffective on display:none elements.
  root.querySelectorAll?.('[data-photo]')?.forEach(el=>{
