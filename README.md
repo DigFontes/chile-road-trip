@@ -36,3 +36,7 @@ Não execute testes de gravação na planilha real sem autorização. O teste ab
 node tests/management.test.cjs
 node tests/navigation.test.cjs
 ```
+
+## Fotografias dos destinos
+
+As 20 fotos são miniaturas JPEG locais obtidas do Wikimedia Commons, selecionadas por atração. O catálogo em `assets/js/photos.js` registra título, autoria, licença e endereço do arquivo de origem. Os créditos aparecem em cada card e o arquivo `assets/images/CREDITS.md` documenta a origem das fotos. As miniaturas são versões redimensionadas pelo Wikimedia; o CSS pode enquadrá-las visualmente sem modificar o arquivo local.
