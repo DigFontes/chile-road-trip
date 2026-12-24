@@ -1,4 +1,4 @@
-const dayHash=location.hash?.match(/^#dia-(\d+)$/);let selected=dayHash&&+dayHash[1]>=1&&+dayHash[1]<=15?+dayHash[1]-1:-1,filter='Todos',done={};try{done=JSON.parse(localStorage.getItem('chile-days')||'{}')}catch(e){};let map,layer,showAirports=true,showRentals=true,showTimes=true,airportOverview=selected<0;const airportMarkers=new Map(),rentalMarkers=new Map();const lat=k=>[p[k][1],p[k][2]];const directions=keys=>{let pts=keys.map(k=>p[k][1]+','+p[k][2]);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+pts[0]+'&destination='+pts.at(-1)+(pts.length>2?'&waypoints='+encodeURIComponent(pts.slice(1,-1).join('|')):'')};
+const dayHash=location.hash?.match(/^#dia-(\d+)$/);let selected=dayHash&&+dayHash[1]>=1&&+dayHash[1]<=15?+dayHash[1]-1:-1,filter='Todos',done={};try{done=JSON.parse(localStorage.getItem('chile-days')||'{}')}catch(e){};let map,layer,showAirports=true,showRentals=true,showStays=true,showTimes=true,airportOverview=selected<0;const airportMarkers=new Map(),rentalMarkers=new Map(),stayMarkers=new Map();const lat=k=>[p[k][1],p[k][2]];const directions=keys=>{let pts=keys.map(k=>p[k][1]+','+p[k][2]);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+pts[0]+'&destination='+pts.at(-1)+(pts.length>2?'&waypoints='+encodeURIComponent(pts.slice(1,-1).join('|')):'')};
 function dayDrive(i){
  const legs=drivingLegs[i], total=driveTotal(legs);
  return '<div class="drive-breakdown"><h4>Deslocamentos do dia</h4><ol class="drive-legs">'+legs.map(l=>'<li><span>'+p[l.from][0]+' → '+p[l.to][0]+'</span><strong>'+driveLabel(l)+'</strong></li>').join('')+'</ol><div class="drive-total"><span>Total estimado (sem visitas)</span><strong>'+driveLabel(total)+'</strong></div>'+(ferryDay(i)?'<p class="muted">Inclui trecho de balsa no Canal de Chacao; fila, embarque e atrasos não estão previstos.</p>':'')+'</div>';
@@ -16,6 +16,11 @@ function visibleRentals(){
  if(!showRentals)return [];
  const region=selected>=0?days[selected][0]:filter, routeKeys=new Set(activeDays().flatMap(({i})=>drivingStops(i)));
  return airportInfo.filter(a=>rentalBranches[a.key]&&(routeKeys.has(a.key)||((region==='Todos'||a.region===region)&&(!a.outsideRoute||airportOverview))));
+}
+function visibleStays(){
+ if(!showStays)return [];
+ if(selected>=0)return stayBases.filter(b=>selected+1>=b.start&&selected+1<=b.end);
+ return stayBases.filter(b=>filter==='Todos'||b.region===filter);
 }
 function arrivalsAt(key,active=activeDays()){
  return active.flatMap(({i})=>drivingLegs[i].flatMap((leg,j)=>leg.to===key?[{i,leg,start:drivingLegs[i][0].from,cumulative:driveTotal(drivingLegs[i].slice(0,j+1)),returning:leg.to===drivingLegs[i][0].from}]:[]));
@@ -48,7 +53,8 @@ function airportPopup(a){
 function draw(){
  document.getElementById('maptitle').textContent=selected>=0?'Dia '+(selected+1)+' · '+days[selected][1]:airportOverview?'Sul do Chile e Patagônia austral':filter==='Todos'?'Mapa da viagem':filter;
  const overviewButton=document.getElementById('airportOverview');overviewButton.setAttribute?.('aria-pressed',String(airportOverview));
- airportMarkers.clear();rentalMarkers.clear();
+ airportMarkers.clear();rentalMarkers.clear();stayMarkers.clear();
+ document.getElementById('stayMapCount').textContent=visibleStays().length+' bases · '+visibleStays().reduce((sum,b)=>sum+b.nights,0)+' noites';
  document.getElementById('rentalMapCount').textContent=visibleRentals().length+' aeroportos · '+visibleRentals().reduce((sum,a)=>sum+rentalBranches[a.key].length,0)+' unidades';
  if(!map){updateMapTimeClass();schematic();return}
  layer.clearLayers();const active=activeDays(),seen=new Set(),bounds=[];
@@ -77,16 +83,33 @@ function draw(){
   rentalMarkers.set(a.key,marker);
   if(selected<0&&!seen.has(a.key))bounds.push(lat(a.key));
  });
+ visibleStays().forEach(b=>{
+  const icon=L.divIcon({className:'stay-map-icon',html:'<div class="stay-map-marker">🏠 B'+b.index+' · '+b.nights+'n</div>',iconSize:[78,25],iconAnchor:[88,34]});
+  const marker=L.marker(lat(b.key),{icon,title:'Hospedagem · '+b.name+' · '+stayNights(b),zIndexOffset:800}).addTo(layer).bindPopup(stayDetails(b));
+  stayMarkers.set(b.key,marker);
+  if(!seen.has(b.key))bounds.push(lat(b.key));
+ });
  if(bounds.length)map.fitBounds(bounds,{padding:airportOverview?[73,55]:[52,52],maxZoom:selected>=0?13:11});
  updateMapTimeClass();
 }
-document.getElementById('legend').innerHTML=Object.entries(regions).map(([r,c])=>'<span><i class="dot" style="background:'+c+'"></i>'+r+'</span>').join('')+'<span><i class="airport-mini" aria-hidden="true">✈</i> Aeroportos</span><span><i class="rental-mini" aria-hidden="true">🚗</i> Locadoras (número de unidades)</span><span><i class="time-mini" aria-hidden="true">≈ 20 min</i> Tempo desde a parada anterior</span>';
+document.getElementById('legend').innerHTML=Object.entries(regions).map(([r,c])=>'<span><i class="dot" style="background:'+c+'"></i>'+r+'</span>').join('')+'<span><i class="airport-mini" aria-hidden="true">✈</i> Aeroportos</span><span><i class="rental-mini" aria-hidden="true">🚗</i> Locadoras (número de unidades)</span><span><i class="stay-mini" aria-hidden="true">🏠</i> Base de hospedagem</span><span><i class="time-mini" aria-hidden="true">≈ 20 min</i> Tempo desde a parada anterior</span>';
 document.getElementById('reset').onclick=()=>{selected=-1;filter='Todos';airportOverview=false;render();draw()};
 const airportToggle=document.getElementById('showAirports');
 airportToggle.onchange=()=>{showAirports=airportToggle.checked;draw()};
 document.getElementById('airportOverview').onclick=()=>{selected=-1;filter='Todos';airportOverview=true;showAirports=true;airportToggle.checked=true;render();draw()};
-const rentalToggle=document.getElementById('showRentals'), timeToggle=document.getElementById('showTimes');
+const rentalToggle=document.getElementById('showRentals'),stayToggle=document.getElementById('showStays'), timeToggle=document.getElementById('showTimes');
 rentalToggle.onchange=()=>{showRentals=rentalToggle.checked;draw()};
+stayToggle.onchange=()=>{showStays=stayToggle.checked;draw()};
+const stayList=document.getElementById('stayMapList');
+stayList.innerHTML=stayBases.map(b=>'<article id="stay-'+b.index+'" class="stay-map-entry"><button type="button" data-stay="'+b.key+'">🏠 B'+b.index+' · '+b.name+' · '+stayNights(b)+'</button><div><a href="'+b.search+'" target="_blank" rel="noopener">Buscar no Airbnb ↗</a> · <a href="'+b.example.url+'" target="_blank" rel="noopener">Ver anúncio de exemplo ↗</a></div></article>').join('');
+function focusStay(key){
+ const b=stayBases.find(x=>x.key===key);if(!b)return;
+ selected=-1;filter='Todos';airportOverview=false;showStays=true;stayToggle.checked=true;render();draw();
+ if(map){map.setView(lat(key),12);stayMarkers.get(key)?.openPopup();document.getElementById('maptitle').textContent='Base '+b.index+' · '+b.name}
+ else{document.getElementById('stayMapPanel').open=true;document.getElementById('stay-'+b.index).scrollIntoView?.({behavior:'smooth',block:'center'})}
+}
+stayList.querySelectorAll('[data-stay]').forEach(b=>b.onclick=()=>focusStay(b.dataset.stay));
+document.getElementById('stayOverview').onclick=()=>{selected=-1;filter='Todos';airportOverview=false;showStays=true;stayToggle.checked=true;render();draw();document.getElementById('stayMapPanel').open=true;if(map)map.fitBounds(stayBases.map(b=>lat(b.key)),{padding:[95,55],maxZoom:10});document.getElementById('maptitle').textContent='5 bases de hospedagem · 14 noites';};
 timeToggle.onchange=()=>{showTimes=timeToggle.checked;if(map)updateMapTimeClass();else{updateMapTimeClass();schematic()}};
 const rentalList=document.getElementById('rentalMapList');
 rentalList.innerHTML=airportInfo.filter(a=>rentalBranches[a.key]).map(a=>'<article id="rental-'+a.code+'" class="rental-map-entry"><button type="button" data-rental="'+a.key+'">🚗 '+a.code+' · '+a.city+' ('+rentalBranches[a.key].length+')</button><div>'+rentalBranches[a.key].map(([name,site])=>'<a href="'+rentalMaps(name,a)+'" target="_blank" rel="noopener">'+name+' ↗</a>').join(' · ')+'</div></article>').join('');
@@ -106,15 +129,17 @@ function focusAirport(key){selected=-1;filter='Todos';airportOverview=!!airportB
 airportList.querySelectorAll('[data-airport]').forEach(b=>{b.onclick=()=>focusAirport(b.dataset.airport)});
 document.getElementById('focusPuq').onclick=()=>focusAirport('air_puq');
 function schematic(){
- const el=document.getElementById('map'),active=activeDays(),aps=visibleAirports().filter(a=>!a.outsideRoute||airportOverview),rentals=visibleRentals(),keys=[...new Set([...active.flatMap(({d})=>d[3]),...aps.map(a=>a.key),...rentals.map(a=>a.key)])];
+ const el=document.getElementById('map'),active=activeDays(),aps=visibleAirports().filter(a=>!a.outsideRoute||airportOverview),rentals=visibleRentals(),stays=visibleStays(),keys=[...new Set([...active.flatMap(({d})=>d[3]),...aps.map(a=>a.key),...rentals.map(a=>a.key),...stays.map(b=>b.key)])];
  const xs=keys.map(k=>p[k][2]),ys=keys.map(k=>p[k][1]);const minX=Math.min(...xs)-.15,maxX=Math.max(...xs)+.15,minY=Math.min(...ys)-.15,maxY=Math.max(...ys)+.15;
  const xy=k=>[70+(p[k][2]-minX)/(maxX-minX)*460,35+(maxY-p[k][1])/(maxY-minY)*530];
  const routes=active.map(({d,i})=>'<polyline points="'+drivingStops(i).map(k=>xy(k).join(',')).join(' ')+'" fill="none" stroke="'+regions[d[0]]+'" stroke-width="2" stroke-dasharray="5 4"/>').join('');
  const pins=keys.filter(k=>!airportByKey[k]).map(k=>{const [x,y]=xy(k),time=markerTime(k,active),label=showTimes&&time&&(selected>=0||keys.length<12);return '<a href="'+url(k)+'" target="_blank" rel="noopener"><circle cx="'+x+'" cy="'+y+'" r="6" fill="#146c5b" stroke="white" stroke-width="2"/><title>'+p[k][0]+(time?' · '+time:'')+'</title>'+(keys.length<10?'<text x="'+(x+8)+'" y="'+(y-7)+'" font-size="11" fill="#17332e">'+p[k][0]+'</text>':'')+(label?'<text class="schematic-drive-time" x="'+(x+8)+'" y="'+(y+12)+'" font-size="11" font-weight="700" fill="#17332e" stroke="#fff" stroke-width="3" paint-order="stroke">'+time+'</text>':'')+'</a>'}).join('');
  const airportPins=aps.map(a=>{const [x,y]=xy(a.key),w=a.outsideRoute?124:50,time=markerTime(a.key,active),label=showTimes&&time&&(selected>=0||keys.length<12);return '<a href="'+url(a.key)+'" target="_blank" rel="noopener"><title>'+a.name+' ('+a.code+')'+(time?' · '+time:'')+'</title><rect x="'+(x-w/2)+'" y="'+(y-10)+'" width="'+w+'" height="20" rx="5" fill="'+(a.local?'#475569':'#2659a6')+'" stroke="white" stroke-width="1.5"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="white">✈ '+a.code+(a.outsideRoute?' · Punta Arenas':'')+'</text>'+(label?'<text class="schematic-drive-time" x="'+x+'" y="'+(y-15)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#17332e" stroke="#fff" stroke-width="3" paint-order="stroke">'+time+'</text>':'')+'</a>'}).join('');
  const rentalPins=rentals.map(a=>{const [x,y]=xy(a.key),dy=aps.some(b=>b.key===a.key)?15:0;return '<a class="schematic-rental" href="#rental-'+a.code+'"><title>Locadoras · '+a.city+' · '+rentalBranches[a.key].map(b=>b[0]).join(', ')+'</title><rect x="'+(x-35)+'" y="'+(y+dy)+'" width="70" height="19" rx="5" fill="#7c3aed" stroke="white" stroke-width="1.5"/><text x="'+x+'" y="'+(y+dy+13)+'" text-anchor="middle" font-size="10" font-weight="700" fill="white">🚗 '+a.code+' · '+rentalBranches[a.key].length+'</text></a>'}).join('');
- el.innerHTML='<svg viewBox="0 0 600 600" style="width:100%;height:100%" aria-label="Esquema geográfico sem mapa base"><rect width="600" height="600" fill="#e9f1ed"/>'+routes+pins+airportPins+rentalPins+'</svg>';
+ const stayPins=stays.map(b=>{const [x,y]=xy(b.key),sx=x-76;return '<a class="schematic-stay" href="#stay-'+b.index+'"><title>Base '+b.index+' · '+b.name+' · '+stayNights(b)+'</title><rect x="'+sx+'" y="'+(y-29)+'" width="68" height="20" rx="5" fill="#b45309" stroke="white" stroke-width="1.5"/><text x="'+(sx+34)+'" y="'+(y-15)+'" text-anchor="middle" font-size="10" font-weight="700" fill="white">🏠 B'+b.index+' · '+b.nights+'n</text></a>'}).join('');
+ el.innerHTML='<svg viewBox="0 0 600 600" style="width:100%;height:100%" aria-label="Esquema geográfico sem mapa base"><rect width="600" height="600" fill="#e9f1ed"/>'+routes+pins+airportPins+rentalPins+stayPins+'</svg>';
  el.querySelectorAll?.('.schematic-rental')?.forEach(link=>link.addEventListener('click',()=>{document.getElementById('rentalMapPanel').open=true;}));
+ el.querySelectorAll?.('.schematic-stay')?.forEach(link=>link.addEventListener('click',()=>{document.getElementById('stayMapPanel').open=true;}));
 }
 const status=document.getElementById('mapstatus');let mapLoadingTimer=null;
 function setMapLoading(pending){clearTimeout(mapLoadingTimer);mapLoadingTimer=null;document.getElementById('mapLoading').hidden=!pending;document.getElementById('map').setAttribute?.('aria-busy',String(pending));if(pending)mapLoadingTimer=setTimeout(()=>{if(map)fallback()},18000);}
@@ -132,3 +157,5 @@ if(window.L && location.protocol!=='file:'){
   status.textContent='Carregando mapa OpenStreetMap…';base.addTo(map);layer=L.layerGroup().addTo(map);draw();
  }catch(e){fallback()}
 }else{fallback();}
+
+const baseHash=location.hash?.match(/^#base-([1-5])$/);if(baseHash){document.getElementById('stayMapPanel').open=true;focusStay(stayBases[Number(baseHash[1])-1].key);}
